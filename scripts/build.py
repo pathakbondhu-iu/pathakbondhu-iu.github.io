@@ -14,7 +14,7 @@ import shutil
 import sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GEN_DIRS = ["about", "category", "committee", "contact", "post", "posts"]
+GEN_DIRS = ["about", "category", "committee", "contact", "post", "posts", "search"]
 
 MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
           "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
@@ -180,6 +180,22 @@ footer .flogos img{height:46px;width:auto;background:#fff;border-radius:10px;pad
 @media(max-width:820px){.mgrid .mem{flex-basis:calc(33.333% - 9.4px)}}
 @media(max-width:560px){.mgrid .mem{flex-basis:calc(50% - 7px);padding:14px 8px}.mgrid .mem .mphoto,.mgrid .mem .avatar{width:80px;height:80px}}
 .sub-head{text-align:center;margin:36px 0 16px;font-size:1.5rem;color:var(--deep)}
+.sbtn{flex:none;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:18px;font-size:.92rem;white-space:nowrap}
+.sbtn:hover{background:var(--gold);color:#2b2106;border-color:var(--gold)}
+.sform{display:flex;gap:8px;margin:0 0 16px}
+.sform input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:12px 16px;border:2px solid var(--line);border-radius:26px;background:#fff;color:var(--ink)}
+.sform input:focus{outline:0;border-color:var(--green)}
+.sform button{font:inherit;border:0;background:var(--green);color:#fff;font-weight:600;padding:0 22px;border-radius:26px;cursor:pointer}
+.sinfo{color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.sres{display:flex;flex-direction:column;gap:12px}
+.sitem{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.sitem:hover{border-color:var(--green);box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.sitem .st{font-weight:600;font-size:1.05rem;color:var(--deep)}
+.sitem .sm{font-size:.8rem;color:var(--muted);margin:2px 0 4px}
+.sitem .sx{font-size:.93rem;color:#3a4a44}
+.sitem mark{background:#ffe9a8;color:inherit;border-radius:3px;padding:0 1px}
+.skind{display:inline-block;font-size:.74rem;background:var(--soft);color:var(--green);padding:0 9px;border-radius:10px;font-weight:600;margin-right:6px}
+@media(max-width:560px){.sbtn{padding:6px 11px}.sbtn span{display:none}}
 @media(max-width:560px){.hero h1{font-size:2.3rem}.hero .logo{height:92px}.brand span{display:none}.post h1{font-size:1.6rem}.clockbar{font-size:.74rem}}
 """
 
@@ -192,6 +208,39 @@ ft=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:
 function tick(){var n=new Date();d.textContent=fd.format(n);t.textContent=ft.format(n);}
 tick();setInterval(tick,1000);})();
 </script>"""
+
+SEARCH_JS = """<script>
+(function(){
+var inp=document.getElementById("sq"),out=document.getElementById("sres"),info=document.getElementById("sinfo"),form=document.getElementById("sform");
+if(!inp)return;var DATA=null;
+function norm(x){x=String(x||"").toLowerCase().replace(/[\\u200b-\\u200d\\ufeff]/g,"");
+x=x.replace(/[\\u09e6-\\u09ef]/g,function(c){return String(c.charCodeAt(0)-0x09e6)});return x.replace(/\\s+/g," ").trim();}
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hl(text,terms){var t=esc(text);terms.forEach(function(w){if(!w)return;var e=esc(w).replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&");try{t=t.replace(new RegExp("("+e+")","gi"),"<mark>$1</mark>")}catch(_){}});return t;}
+function snippet(text,terms){var n=norm(text),at=-1;for(var i=0;i<terms.length;i++){at=n.indexOf(terms[i]);if(at>=0)break;}
+var raw=String(text||"").replace(/\\s+/g," ").trim();if(at<0)at=0;var st=Math.max(0,at-50);
+return (st>0?"…":"")+raw.slice(st,st+170)+(raw.length>st+170?"…":"");}
+function run(q){var terms=norm(q).split(" ").filter(Boolean);
+if(!terms.length){out.innerHTML="";info.textContent="কিছু লিখে খুঁজুন — পোস্ট, কমিটির সদস্য, কার্যক্রম সবকিছুতেই খোঁজা হবে।";return;}
+if(!DATA){info.textContent="লোড হচ্ছে…";return;}
+var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")),sc=0,ok=true;
+terms.forEach(function(w){var inT=t.indexOf(w)>=0,inB=b.indexOf(w)>=0;if(!inT&&!inB)ok=false;else sc+=(inT?5:0)+(inB?1:0);});
+if(ok)res.push({it:it,sc:sc});});
+res.sort(function(a,b){return b.sc-a.sc||String(b.it.d||"").localeCompare(String(a.it.d||""))});
+info.textContent=res.length?(res.length+"টি ফলাফল পাওয়া গেছে"):"কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।";
+out.innerHTML=res.slice(0,100).map(function(r){var it=r.it;
+return '<a class="sitem" href="'+esc(it.u)+'"><div class="st"><span class="skind">'+esc(it.k)+'</span>'+hl(it.t,terms)+'</div>'+
+'<div class="sm">'+esc([it.c,it.d].filter(Boolean).join(" · "))+'</div><div class="sx">'+hl(snippet(it.x,terms),terms)+'</div></a>';}).join("");}
+form.addEventListener("submit",function(e){e.preventDefault();var q=inp.value;
+try{history.replaceState(null,"","/search/?q="+encodeURIComponent(q))}catch(_){}run(q);});
+inp.addEventListener("input",function(){run(inp.value)});
+var m=location.search.match(/[?&]q=([^&]*)/);if(m){try{inp.value=decodeURIComponent(m[1].replace(/\\+/g," "))}catch(_){}}
+inp.focus();info.textContent="লোড হচ্ছে…";
+fetch("/search-index.json?v=__V__").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
+.catch(function(){info.textContent="খোঁজার তথ্য লোড করা যায়নি। পেজ রিফ্রেশ করে দেখুন।"});
+})();
+</script>"""
+
 CSS_VER = hashlib.sha1(CSS.encode("utf-8")).hexdigest()[:8]
 
 CAROUSEL_JS = """<script>
@@ -292,6 +341,7 @@ class Site:
 <div class="wrap main-row">
   <a class="brand serif" href="/"><img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'"><span>{name}</span></a>
   <nav class="menu">{menu}</nav>
+  <a class="sbtn" href="/search/" aria-label="খুঁজুন">🔍<span> খুঁজুন</span></a>
 </div></div>
 {body}
 <footer>
@@ -521,6 +571,29 @@ class Site:
                   self.layout(p.get("title") or "পোস্ট", excerpt(p.get("text"), 160) or desc, body, "posts", path,
                               image=imgs[0] if imgs else None))
             urls.append(path)
+
+        # খোঁজ (সার্চ)
+        idx = []
+        for p in self.posts:
+            idx.append({"k": "পোস্ট", "t": p.get("title") or "", "x": p.get("text") or "", "c": p["_cat"]["name"],
+                        "d": bn_date(p.get("date")), "u": "/post/{}/".format(p["_slug"])})
+        for m in self.members:
+            idx.append({"k": "কমিটি", "t": m.get("name") or "", "x": " ".join(filter(None, [m.get("title"), m.get("info")])),
+                        "c": m.get("group") or "", "u": "/committee/"})
+        for x in self.pillars:
+            idx.append({"k": "কার্যক্রম", "t": x.get("title") or "", "x": x.get("text") or "", "u": "/about/"})
+        idx.append({"k": "পাতা", "t": "আমাদের সম্পর্কে", "x": " ".join(self.about), "u": "/about/"})
+        idx.append({"k": "পাতা", "t": "যোগাযোগ", "x": "ইমেইল {} ফেসবুক পেইজ".format(self.email), "u": "/contact/"})
+        for c in self.cats:
+            idx.append({"k": "ক্যাটাগরি", "t": c["name"], "x": "{} ক্যাটাগরির সব পোস্ট".format(c["name"]), "u": "/category/{}/".format(c["slug"])})
+        blob = json.dumps(idx, ensure_ascii=False, separators=(",", ":"))
+        ver = hashlib.sha1(blob.encode("utf-8")).hexdigest()[:8]
+        write("search-index.json", blob)
+        body = ('<div class="wrap narrow">' + self.head("খুঁজুন", "পোস্ট, কমিটি ও কার্যক্রম — সবকিছুতে খুঁজুন") +
+                '<form class="sform" id="sform" role="search"><input id="sq" type="search" placeholder="যেমন: বই, সেমিনার, সদস্যের নাম…" autocomplete="off">'
+                '<button type="submit">খুঁজুন</button></form><p class="sinfo" id="sinfo"></p><div class="sres" id="sres"></div></div>')
+        write("search/index.html", self.layout("খুঁজুন", "সাইটের সবকিছুতে খুঁজুন", body, "search", "/search/",
+                                               scripts=SEARCH_JS.replace("__V__", ver)))
 
         # ৪০৪ ও সাইটম্যাপ
         body = ('<div class="wrap narrow"><section class="block" style="text-align:center"><h2 class="serif">পাতাটি পাওয়া যায়নি</h2>'
