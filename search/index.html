@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#083a2c">
+<title>খুঁজুন | পাঠকবন্ধু, ইসলামী বিশ্ববিদ্যালয় শাখা</title>
+<meta name="description" content="সাইটের সবকিছুতে খুঁজুন">
+<link rel="canonical" href="https://pathakbondhu-iu.github.io/search/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="bn_BD">
+<meta property="og:title" content="খুঁজুন | পাঠকবন্ধু, ইসলামী বিশ্ববিদ্যালয় শাখা">
+<meta property="og:description" content="সাইটের সবকিছুতে খুঁজুন">
+
+<link rel="icon" href="/images/pathakbondhu-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=b80a39df">
+</head>
+<body>
+<div class="topbar">
+<div class="clockbar"><div class="wrap"><span id="clkDate"></span><b id="clkTime"></b></div></div>
+<div class="wrap main-row">
+  <a class="brand serif" href="/"><img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'"><span>পাঠকবন্ধু</span></a>
+  <nav class="menu"><a href="/">হোম</a><a href="/about/">আমাদের সম্পর্কে</a><a href="/committee/">কমিটি</a><a href="/posts/">সব পোস্ট</a><a href="/category/">ক্যাটাগরি</a><a href="/contact/">যোগাযোগ</a></nav>
+  <a class="sbtn" href="/search/" aria-label="খুঁজুন">🔍<span> খুঁজুন</span></a>
+</div></div>
+<div class="wrap narrow"><div class="pagehead"><h1 class="serif">খুঁজুন</h1><p>পোস্ট, কমিটি ও কার্যক্রম — সবকিছুতে খুঁজুন</p></div><form class="sform" id="sform" role="search"><input id="sq" type="search" placeholder="যেমন: বই, সেমিনার, সদস্যের নাম…" autocomplete="off"><button type="submit">খুঁজুন</button></form><p class="sinfo" id="sinfo"></p><div class="sres" id="sres"></div></div>
+<footer>
+  <div class="flogos">
+    <img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'">
+    <img src="/images/iu-logo.png" alt="" onerror="this.style.display='none'">
+    <img src="/images/ajkerpatrika-logo.png" alt="" onerror="this.style.display='none'">
+  </div>
+  &copy; পাঠকবন্ধু, ইসলামী বিশ্ববিদ্যালয় শাখা<br>
+  দৈনিক আজকের পত্রিকার সহযোগী সংগঠন<br>
+  <a href="mailto:pathakbondhu.iu@gmail.com">pathakbondhu.iu@gmail.com</a> &nbsp;|&nbsp; <a href="https://www.facebook.com/pathakbondhu.iu" target="_blank" rel="noopener">ফেসবুক পেইজ</a>
+</footer>
+<script>
+(function(){
+var inp=document.getElementById("sq"),out=document.getElementById("sres"),info=document.getElementById("sinfo"),form=document.getElementById("sform");
+if(!inp)return;var DATA=null;
+function norm(x){x=String(x||"").toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,"");
+x=x.replace(/[\u09e6-\u09ef]/g,function(c){return String(c.charCodeAt(0)-0x09e6)});return x.replace(/\s+/g," ").trim();}
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hl(text,terms){var t=esc(text);terms.forEach(function(w){if(!w)return;var e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{t=t.replace(new RegExp("("+e+")","gi"),"<mark>$1</mark>")}catch(_){}});return t;}
+function snippet(text,terms){var n=norm(text),at=-1;for(var i=0;i<terms.length;i++){at=n.indexOf(terms[i]);if(at>=0)break;}
+var raw=String(text||"").replace(/\s+/g," ").trim();if(at<0)at=0;var st=Math.max(0,at-50);
+return (st>0?"…":"")+raw.slice(st,st+170)+(raw.length>st+170?"…":"");}
+function run(q){var terms=norm(q).split(" ").filter(Boolean);
+if(!terms.length){out.innerHTML="";info.textContent="কিছু লিখে খুঁজুন — পোস্ট, কমিটির সদস্য, কার্যক্রম সবকিছুতেই খোঁজা হবে।";return;}
+if(!DATA){info.textContent="লোড হচ্ছে…";return;}
+var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")),sc=0,ok=true;
+terms.forEach(function(w){var inT=t.indexOf(w)>=0,inB=b.indexOf(w)>=0;if(!inT&&!inB)ok=false;else sc+=(inT?5:0)+(inB?1:0);});
+if(ok)res.push({it:it,sc:sc});});
+res.sort(function(a,b){return b.sc-a.sc||String(b.it.d||"").localeCompare(String(a.it.d||""))});
+info.textContent=res.length?(res.length+"টি ফলাফল পাওয়া গেছে"):"কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।";
+out.innerHTML=res.slice(0,100).map(function(r){var it=r.it;
+return '<a class="sitem" href="'+esc(it.u)+'"><div class="st"><span class="skind">'+esc(it.k)+'</span>'+hl(it.t,terms)+'</div>'+
+'<div class="sm">'+esc([it.c,it.d].filter(Boolean).join(" · "))+'</div><div class="sx">'+hl(snippet(it.x,terms),terms)+'</div></a>';}).join("");}
+form.addEventListener("submit",function(e){e.preventDefault();var q=inp.value;
+try{history.replaceState(null,"","/search/?q="+encodeURIComponent(q))}catch(_){}run(q);});
+inp.addEventListener("input",function(){run(inp.value)});
+var m=location.search.match(/[?&]q=([^&]*)/);if(m){try{inp.value=decodeURIComponent(m[1].replace(/\+/g," "))}catch(_){}}
+inp.focus();info.textContent="লোড হচ্ছে…";
+fetch("/search-index.json?v=4e09ef15").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
+.catch(function(){info.textContent="খোঁজার তথ্য লোড করা যায়নি। পেজ রিফ্রেশ করে দেখুন।"});
+})();
+</script><script>
+(function(){var d=document.getElementById("clkDate"),t=document.getElementById("clkTime");if(!d||!t)return;
+var fd,ft;try{
+fd=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ft=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+}catch(e){return;}
+function tick(){var n=new Date();d.textContent=fd.format(n);t.textContent=ft.format(n);}
+tick();setInterval(tick,1000);})();
+</script>
+</body>
+</html>
