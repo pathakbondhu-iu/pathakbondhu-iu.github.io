@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=b80a39df">
+<link rel="stylesheet" href="/assets/style.css?v=cd5d1af0">
 </head>
 <body>
 <div class="topbar">
@@ -25,6 +25,7 @@
   <a class="brand serif" href="/"><img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'"><span>পাঠকবন্ধু</span></a>
   <nav class="menu"><a href="/">হোম</a><a href="/about/">আমাদের সম্পর্কে</a><a href="/committee/">কমিটি</a><a href="/posts/" class="on">সব পোস্ট</a><a href="/category/">ক্যাটাগরি</a><a href="/contact/">যোগাযোগ</a></nav>
   <a class="sbtn" href="/search/" aria-label="খুঁজুন">🔍<span> খুঁজুন</span></a>
+  <button class="burger" id="burger" type="button" aria-label="মেনু" aria-expanded="false"><i></i><i></i><i></i></button>
 </div></div>
 <div class="wrap narrow"><nav class="crumbs"><a href="/">হোম</a> › <a href="/posts/">সব পোস্ট</a> › <a href="/category/events/">ইভেন্ট</a></nav><article class="post"><div><a class="chip" href="/category/events/">ইভেন্ট</a><span class="date">২৭ ফেব্রুয়ারি, ২০২৬</span></div><h1 class="serif">ইবি নিয়ে কুইজের চতুর্থ দিন</h1><div class="ptext">ইবি নিয়ে কুইজের চতুর্থ দিন
 উত্তর দেয়ার শেষ সময় আজ (২৭ ফেব্রুয়ারি), রাত ১১টা ৫৯
@@ -57,6 +58,13 @@ ft=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:
 }catch(e){return;}
 function tick(){var n=new Date();d.textContent=fd.format(n);t.textContent=ft.format(n);}
 tick();setInterval(tick,1000);})();
+</script><script>
+(function(){var b=document.getElementById("burger"),t=document.querySelector(".topbar");if(!b||!t)return;
+function set(o){t.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+b.addEventListener("click",function(e){e.stopPropagation();set(!t.classList.contains("open"));});
+document.addEventListener("click",function(e){if(!t.contains(e.target))set(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
+window.addEventListener("resize",function(){if(window.innerWidth>760)set(false);});})();
 </script>
 </body>
 </html>

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=b80a39df">
+<link rel="stylesheet" href="/assets/style.css?v=cd5d1af0">
 </head>
 <body>
 <div class="topbar">
@@ -25,6 +25,7 @@
   <a class="brand serif" href="/"><img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'"><span>পাঠকবন্ধু</span></a>
   <nav class="menu"><a href="/">হোম</a><a href="/about/">আমাদের সম্পর্কে</a><a href="/committee/">কমিটি</a><a href="/posts/">সব পোস্ট</a><a href="/category/">ক্যাটাগরি</a><a href="/contact/">যোগাযোগ</a></nav>
   <a class="sbtn" href="/search/" aria-label="খুঁজুন">🔍<span> খুঁজুন</span></a>
+  <button class="burger" id="burger" type="button" aria-label="মেনু" aria-expanded="false"><i></i><i></i><i></i></button>
 </div></div>
 <div class="wrap narrow"><div class="pagehead"><h1 class="serif">খুঁজুন</h1><p>পোস্ট, কমিটি ও কার্যক্রম — সবকিছুতে খুঁজুন</p></div><form class="sform" id="sform" role="search"><input id="sq" type="search" placeholder="যেমন: বই, সেমিনার, সদস্যের নাম…" autocomplete="off"><button type="submit">খুঁজুন</button></form><p class="sinfo" id="sinfo"></p><div class="sres" id="sres"></div></div>
 <footer>
@@ -51,7 +52,7 @@ return (st>0?"…":"")+raw.slice(st,st+170)+(raw.length>st+170?"…":"");}
 function run(q){var terms=norm(q).split(" ").filter(Boolean);
 if(!terms.length){out.innerHTML="";info.textContent="কিছু লিখে খুঁজুন — পোস্ট, কমিটির সদস্য, কার্যক্রম সবকিছুতেই খোঁজা হবে।";return;}
 if(!DATA){info.textContent="লোড হচ্ছে…";return;}
-var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")),sc=0,ok=true;
+var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")+" "+(it.d||"")),sc=0,ok=true;
 terms.forEach(function(w){var inT=t.indexOf(w)>=0,inB=b.indexOf(w)>=0;if(!inT&&!inB)ok=false;else sc+=(inT?5:0)+(inB?1:0);});
 if(ok)res.push({it:it,sc:sc});});
 res.sort(function(a,b){return b.sc-a.sc||String(b.it.d||"").localeCompare(String(a.it.d||""))});
@@ -64,7 +65,7 @@ try{history.replaceState(null,"","/search/?q="+encodeURIComponent(q))}catch(_){}
 inp.addEventListener("input",function(){run(inp.value)});
 var m=location.search.match(/[?&]q=([^&]*)/);if(m){try{inp.value=decodeURIComponent(m[1].replace(/\+/g," "))}catch(_){}}
 inp.focus();info.textContent="লোড হচ্ছে…";
-fetch("/search-index.json?v=4e09ef15").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
+fetch("/search-index.json?v=23278177").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
 .catch(function(){info.textContent="খোঁজার তথ্য লোড করা যায়নি। পেজ রিফ্রেশ করে দেখুন।"});
 })();
 </script><script>
@@ -75,6 +76,13 @@ ft=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:
 }catch(e){return;}
 function tick(){var n=new Date();d.textContent=fd.format(n);t.textContent=ft.format(n);}
 tick();setInterval(tick,1000);})();
+</script><script>
+(function(){var b=document.getElementById("burger"),t=document.querySelector(".topbar");if(!b||!t)return;
+function set(o){t.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+b.addEventListener("click",function(e){e.stopPropagation();set(!t.classList.contains("open"));});
+document.addEventListener("click",function(e){if(!t.contains(e.target))set(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
+window.addEventListener("resize",function(){if(window.innerWidth>760)set(false);});})();
 </script>
 </body>
 </html>
