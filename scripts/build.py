@@ -65,6 +65,18 @@ def rich(text):
     )
 
 
+def date_keys(d):
+    """তারিখ খোঁজার জন্য নানা ফরম্যাট (২০২৬-১২-১০, ১০/১২/২০২৬, ১০ ডিসেম্বর ইত্যাদি)।"""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(d or ""))
+    if not m:
+        return ""
+    y, mo, da = m.group(1), m.group(2), m.group(3)
+    return " ".join([
+        "{}-{}-{}".format(y, mo, da), "{}/{}/{}".format(da, mo, y), "{}-{}-{}".format(da, mo, y),
+        "{}.{}.{}".format(da, mo, y), "{}/{}/{}".format(int(da), int(mo), y),
+    ])
+
+
 def write(rel, content):
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -180,6 +192,9 @@ footer .flogos img{height:46px;width:auto;background:#fff;border-radius:10px;pad
 @media(max-width:820px){.mgrid .mem{flex-basis:calc(33.333% - 9.4px)}}
 @media(max-width:560px){.mgrid .mem{flex-basis:calc(50% - 7px);padding:14px 8px}.mgrid .mem .mphoto,.mgrid .mem .avatar{width:80px;height:80px}}
 .sub-head{text-align:center;margin:36px 0 16px;font-size:1.5rem;color:var(--deep)}
+.burger{display:none;flex:none;width:40px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);cursor:pointer;padding:0;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.burger i{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:.2s}
+.topbar.open .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}.topbar.open .burger i:nth-child(2){opacity:0}.topbar.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .sbtn{flex:none;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:18px;font-size:.92rem;white-space:nowrap}
 .sbtn:hover{background:var(--gold);color:#2b2106;border-color:var(--gold)}
 .sform{display:flex;gap:8px;margin:0 0 16px}
@@ -195,9 +210,20 @@ footer .flogos img{height:46px;width:auto;background:#fff;border-radius:10px;pad
 .sitem .sx{font-size:.93rem;color:#3a4a44}
 .sitem mark{background:#ffe9a8;color:inherit;border-radius:3px;padding:0 1px}
 .skind{display:inline-block;font-size:.74rem;background:var(--soft);color:var(--green);padding:0 9px;border-radius:10px;font-weight:600;margin-right:6px}
-@media(max-width:560px){.sbtn{padding:6px 11px}.sbtn span{display:none}}
-@media(max-width:560px){.hero h1{font-size:2.3rem}.hero .logo{height:92px}.brand span{display:none}.post h1{font-size:1.6rem}.clockbar{font-size:.74rem}}
+@media(max-width:760px){.burger{display:flex}.sbtn{margin-left:auto;padding:6px 11px}.sbtn span{display:none}
+.menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:2px;background:#083a2c;padding:8px 16px 14px;border-bottom:3px solid var(--gold);box-shadow:0 10px 18px rgba(0,0,0,.25);overflow:visible}
+.topbar.open .menu{display:flex}.menu a{padding:12px 14px;border-radius:10px;font-size:1.02rem}}
+@media(max-width:560px){.hero h1{font-size:2.3rem}.hero .logo{height:92px}.post h1{font-size:1.6rem}.clockbar{font-size:.74rem}}
 """
+
+MENU_JS = """<script>
+(function(){var b=document.getElementById("burger"),t=document.querySelector(".topbar");if(!b||!t)return;
+function set(o){t.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");}
+b.addEventListener("click",function(e){e.stopPropagation();set(!t.classList.contains("open"));});
+document.addEventListener("click",function(e){if(!t.contains(e.target))set(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
+window.addEventListener("resize",function(){if(window.innerWidth>760)set(false);});})();
+</script>"""
 
 CLOCK_JS = """<script>
 (function(){var d=document.getElementById("clkDate"),t=document.getElementById("clkTime");if(!d||!t)return;
@@ -223,7 +249,7 @@ return (st>0?"…":"")+raw.slice(st,st+170)+(raw.length>st+170?"…":"");}
 function run(q){var terms=norm(q).split(" ").filter(Boolean);
 if(!terms.length){out.innerHTML="";info.textContent="কিছু লিখে খুঁজুন — পোস্ট, কমিটির সদস্য, কার্যক্রম সবকিছুতেই খোঁজা হবে।";return;}
 if(!DATA){info.textContent="লোড হচ্ছে…";return;}
-var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")),sc=0,ok=true;
+var res=[];DATA.forEach(function(it){var t=norm(it.t),b=norm(it.x+" "+(it.c||"")+" "+(it.m||"")+" "+(it.d||"")),sc=0,ok=true;
 terms.forEach(function(w){var inT=t.indexOf(w)>=0,inB=b.indexOf(w)>=0;if(!inT&&!inB)ok=false;else sc+=(inT?5:0)+(inB?1:0);});
 if(ok)res.push({it:it,sc:sc});});
 res.sort(function(a,b){return b.sc-a.sc||String(b.it.d||"").localeCompare(String(a.it.d||""))});
@@ -342,6 +368,7 @@ class Site:
   <a class="brand serif" href="/"><img src="/images/pathakbondhu-logo.png" alt="" onerror="this.style.display='none'"><span>{name}</span></a>
   <nav class="menu">{menu}</nav>
   <a class="sbtn" href="/search/" aria-label="খুঁজুন">🔍<span> খুঁজুন</span></a>
+  <button class="burger" id="burger" type="button" aria-label="মেনু" aria-expanded="false"><i></i><i></i><i></i></button>
 </div></div>
 {body}
 <footer>
@@ -359,7 +386,7 @@ class Site:
 </html>
 """.format(title=esc(full_title), desc=esc(desc), canon=esc(canon), og_img=og_img, ver=CSS_VER,
            name=esc(self.name), menu=menu, body=body, full=esc(self.full_name), mail=esc(mail),
-           email=esc(self.email), fb=esc(self.fb), scripts=scripts, clock=CLOCK_JS)
+           email=esc(self.email), fb=esc(self.fb), scripts=scripts, clock=CLOCK_JS + MENU_JS)
 
     # ------------------------------------------------------------ parts
     def card(self, p):
@@ -576,7 +603,7 @@ class Site:
         idx = []
         for p in self.posts:
             idx.append({"k": "পোস্ট", "t": p.get("title") or "", "x": p.get("text") or "", "c": p["_cat"]["name"],
-                        "d": bn_date(p.get("date")), "u": "/post/{}/".format(p["_slug"])})
+                        "d": bn_date(p.get("date")), "m": date_keys(p.get("date")), "u": "/post/{}/".format(p["_slug"])})
         for m in self.members:
             idx.append({"k": "কমিটি", "t": m.get("name") or "", "x": " ".join(filter(None, [m.get("title"), m.get("info")])),
                         "c": m.get("group") or "", "u": "/committee/"})
