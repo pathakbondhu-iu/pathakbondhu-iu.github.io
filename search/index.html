@@ -65,7 +65,7 @@ try{history.replaceState(null,"","/search/?q="+encodeURIComponent(q))}catch(_){}
 inp.addEventListener("input",function(){run(inp.value)});
 var m=location.search.match(/[?&]q=([^&]*)/);if(m){try{inp.value=decodeURIComponent(m[1].replace(/\+/g," "))}catch(_){}}
 inp.focus();info.textContent="লোড হচ্ছে…";
-fetch("/search-index.json?v=23278177").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
+fetch("/search-index.json?v=7dfa5814").then(function(r){return r.json()}).then(function(j){DATA=j;run(inp.value)})
 .catch(function(){info.textContent="খোঁজার তথ্য লোড করা যায়নি। পেজ রিফ্রেশ করে দেখুন।"});
 })();
 </script><script>
